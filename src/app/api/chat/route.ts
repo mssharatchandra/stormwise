@@ -4,8 +4,8 @@ import { ProfileSchema } from "@/lib/types";
 import { getLocationRisk } from "@/lib/services/risk";
 import { buildChatPrompt } from "@/lib/ai/prompts";
 import { ChatReplySchema } from "@/lib/ai/schemas";
-import { generateJson, isGeminiConfigured, ModelOutputError } from "@/lib/ai/gemini";
-import { UpstreamError } from "@/lib/data/http";
+import { generateJson, isGeminiConfigured } from "@/lib/ai/gemini";
+import { badRequest, withApiErrors } from "@/lib/api/response";
 
 const BodySchema = z.object({
   profile: ProfileSchema,
@@ -26,10 +26,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const body: unknown = await req.json().catch(() => null);
   const parsed = BodySchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "invalid chat request" }, { status: 400 });
+    return badRequest("invalid chat request");
   }
   const { profile, history, question } = parsed.data;
-  try {
+  return withApiErrors(async () => {
     const risk = await getLocationRisk(profile.home);
     const { reply } = await generateJson(
       buildChatPrompt(profile, risk, history, question),
@@ -37,10 +37,5 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       { temperature: 0.6 }
     );
     return NextResponse.json({ reply });
-  } catch (err) {
-    if (err instanceof UpstreamError || err instanceof ModelOutputError) {
-      return NextResponse.json({ error: err.message }, { status: 502 });
-    }
-    throw err;
-  }
+  });
 }

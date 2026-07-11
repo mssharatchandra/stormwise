@@ -15,7 +15,7 @@ export function GlassCard({
   hover?: boolean;
 }) {
   return (
-    <section className={`glass ${hover ? "glass-hover" : ""} p-5 sm:p-6 ${className}`}>
+    <section className={`glass min-w-0 ${hover ? "glass-hover" : ""} p-5 sm:p-6 ${className}`}>
       {children}
     </section>
   );
@@ -24,8 +24,8 @@ export function GlassCard({
 export function SectionTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <header className="mb-4">
-      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-      {subtitle ? <p className="mt-1 text-sm text-ink-dim">{subtitle}</p> : null}
+      <h2 className="text-lg font-semibold tracking-tight leading-tight break-words">{title}</h2>
+      {subtitle ? <p className="mt-1 text-sm leading-relaxed break-words text-ink-dim">{subtitle}</p> : null}
     </header>
   );
 }
@@ -119,9 +119,9 @@ export function RiskGauge({
 
 export function StatPill({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-white/5 px-3 py-2">
+    <div className="min-w-0 rounded-xl bg-white/5 px-3 py-2">
       <div className="text-[11px] uppercase tracking-wide text-ink-dim">{label}</div>
-      <div className="mt-0.5 text-sm font-semibold">{value}</div>
+      <div className="mt-0.5 text-sm font-semibold leading-snug break-words">{value}</div>
     </div>
   );
 }

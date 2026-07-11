@@ -4,8 +4,8 @@ import { ProfileSchema } from "@/lib/types";
 import { getCommuteRisk, getLocationRisk } from "@/lib/services/risk";
 import { buildPlanPrompt } from "@/lib/ai/prompts";
 import { PreparednessPlanSchema } from "@/lib/ai/schemas";
-import { generateJson, isGeminiConfigured, ModelOutputError } from "@/lib/ai/gemini";
-import { UpstreamError } from "@/lib/data/http";
+import { generateJson, isGeminiConfigured } from "@/lib/ai/gemini";
+import { badRequest, withApiErrors } from "@/lib/api/response";
 
 const BodySchema = z.object({ profile: ProfileSchema });
 
@@ -24,10 +24,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const body: unknown = await req.json().catch(() => null);
   const parsed = BodySchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "invalid profile" }, { status: 400 });
+    return badRequest("invalid profile");
   }
   const { profile } = parsed.data;
-  try {
+  return withApiErrors(async () => {
     const [risk, commute] = await Promise.all([
       getLocationRisk(profile.home),
       profile.work ? getCommuteRisk(profile.home, profile.work) : Promise.resolve(null),
@@ -37,13 +37,5 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       PreparednessPlanSchema
     );
     return NextResponse.json({ plan, risk: risk.risk });
-  } catch (err) {
-    if (err instanceof UpstreamError) {
-      return NextResponse.json({ error: err.message }, { status: 502 });
-    }
-    if (err instanceof ModelOutputError) {
-      return NextResponse.json({ error: err.message }, { status: 502 });
-    }
-    throw err;
-  }
+  });
 }

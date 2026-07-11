@@ -52,6 +52,82 @@ test("saved household reaches live dashboard and alert center", async ({ page })
   await expect(page.getByText("Saved on this device")).toBeVisible();
 });
 
+test("long real-world address labels do not crash or overflow the UI", async ({ page }) => {
+  const longLabel = [
+    "Manyata Embassy Business Park",
+    "Nagavara",
+    "Thanisandra Main Road",
+    "Bengaluru North",
+    "Bengaluru Urban District",
+    "Karnataka",
+    "560045",
+    "India",
+  ].join(", ");
+  await page.goto("/");
+  await page.evaluate((label) => {
+    window.localStorage.setItem("stormwise:profile", JSON.stringify({
+      name: "Jury Demo With A Long But Valid Household Name",
+      home: { lat: 13.0422, lng: 77.6221 },
+      homeLabel: label,
+      work: null,
+      workLabel: null,
+      commuteMode: "wfh",
+      dwelling: "apartment-high",
+      householdAdults: 2,
+      householdChildren: 1,
+      householdElderly: 0,
+      hasPets: false,
+      hasMedicalNeeds: false,
+      hasVehicleInBasement: false,
+      locale: "en",
+    }));
+  }, longLabel);
+  await page.reload();
+
+  await expect(page.getByRole("heading", { name: /Stay ahead of the water/ })).toBeVisible();
+  const audit = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    errorText: document.body.innerText.includes("This page couldn't load"),
+  }));
+  expect(audit.overflow).toBeLessThanOrEqual(1);
+  expect(audit.errorText).toBe(false);
+});
+
+test("profile edit form accepts saved long labels without overlapping controls", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    window.localStorage.setItem("stormwise:profile", JSON.stringify({
+      name: "Jury Demo",
+      home: { lat: 13.0422, lng: 77.6221 },
+      homeLabel: "Manyata Embassy Business Park, Nagavara, Thanisandra Main Road, Bengaluru North, Bengaluru Urban District, Karnataka",
+      work: { lat: 12.9279, lng: 77.6271 },
+      workLabel: "Koramangala 5th Block, Near Jyoti Nivas College, Bengaluru South, Bengaluru Urban District, Karnataka",
+      commuteMode: "car",
+      dwelling: "apartment-high",
+      householdAdults: 2,
+      householdChildren: 0,
+      householdElderly: 0,
+      hasPets: false,
+      hasMedicalNeeds: false,
+      hasVehicleInBasement: false,
+      locale: "en",
+    }));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Edit profile" }).click();
+  await expect(page.getByLabel("Where is home?")).toBeVisible();
+
+  const audit = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    undersizedButtons: [...document.querySelectorAll("button")].filter((button) => {
+      const rect = button.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && (rect.width < 44 || rect.height < 44);
+    }).length,
+  }));
+  expect(audit.overflow).toBeLessThanOrEqual(1);
+  expect(audit.undersizedButtons).toBe(0);
+});
+
 test("live Bengaluru risk endpoint returns traceable real-data dimensions", async ({ request }) => {
   test.setTimeout(45_000);
   const response = await request.get("/api/risk?lat=12.9716&lng=77.5946");

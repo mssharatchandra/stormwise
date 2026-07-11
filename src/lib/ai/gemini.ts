@@ -1,6 +1,7 @@
 import "server-only";
 import { GoogleGenAI } from "@google/genai";
 import type { z } from "zod";
+import { AppError } from "@/lib/errors";
 
 /**
  * Server-only Gemini client. The key never reaches the browser; routes that
@@ -24,9 +25,9 @@ function client(): GoogleGenAI {
   return cachedClient;
 }
 
-export class ModelOutputError extends Error {
+export class ModelOutputError extends AppError {
   constructor(message: string) {
-    super(message);
+    super(message, 502, "MODEL_OUTPUT_INVALID");
     this.name = "ModelOutputError";
   }
 }

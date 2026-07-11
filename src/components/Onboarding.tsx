@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { GlassCard } from "@/components/ui";
 import { LocationSearch } from "@/components/LocationSearch";
+import { normalizeProfile } from "@/lib/store/profile";
 import { CommuteModeSchema, DwellingSchema, type LatLng, type Profile } from "@/lib/types";
 
 /**
@@ -54,7 +55,7 @@ export function Onboarding({
 
   function submit() {
     if (!ready || !home) return;
-    onComplete({
+    onComplete(normalizeProfile({
       name: name.trim(),
       home: home.location,
       homeLabel: home.label,
@@ -69,7 +70,7 @@ export function Onboarding({
       hasMedicalNeeds: medical,
       hasVehicleInBasement: basementVehicle,
       locale,
-    });
+    }));
   }
 
   const counter = (
@@ -85,7 +86,7 @@ export function Onboarding({
           type="button"
           aria-label={`${label} -`}
           onClick={() => setValue(Math.max(min, value - 1))}
-          className="h-11 w-11 rounded-full bg-white/10 text-base font-bold hover:bg-white/20"
+          className="h-12 w-12 rounded-full bg-white/10 text-base font-bold hover:bg-white/20"
         >
           −
         </button>
@@ -94,7 +95,7 @@ export function Onboarding({
           type="button"
           aria-label={`${label} +`}
           onClick={() => setValue(Math.min(20, value + 1))}
-          className="h-11 w-11 rounded-full bg-white/10 text-base font-bold hover:bg-white/20"
+          className="h-12 w-12 rounded-full bg-white/10 text-base font-bold hover:bg-white/20"
         >
           +
         </button>
@@ -115,13 +116,13 @@ export function Onboarding({
   );
 
   return (
-    <div className="mx-auto max-w-xl animate-rise">
+    <div className="mx-auto w-full max-w-xl animate-rise">
       <GlassCard className="glass-strong">
-        <div className="mb-5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-rain-soft">
+        <div className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-rain-soft">
           <span className="h-2 w-2 rounded-full bg-leaf" aria-hidden />
           {initialProfile ? "Update household" : "Private · about 60 seconds"}
         </div>
-        <h1 className="text-2xl font-bold tracking-tight">
+        <h1 className="text-2xl font-bold tracking-tight leading-tight">
           {initialProfile ? "Keep your household twin accurate." : o.title}
         </h1>
         <p className="mt-2 text-sm text-ink-dim">{o.subtitle}</p>
@@ -155,11 +156,11 @@ export function Onboarding({
           </div>
 
           <div>
-            <div className="mb-1.5 flex items-center justify-between">
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
               <label htmlFor="ob-work" className="block text-sm font-medium">
                 {o.workLabel}
               </label>
-              <label className="flex items-center gap-1.5 text-xs text-ink-dim">
+              <label className="flex min-h-8 items-center gap-1.5 text-xs text-ink-dim">
                 <input
                   type="checkbox"
                   checked={noCommute}
@@ -183,15 +184,17 @@ export function Onboarding({
           {!noCommute ? (
             <div>
               <span className="mb-1.5 block text-sm font-medium">{o.commuteLabel}</span>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap" role="radiogroup" aria-label={o.commuteLabel}>
                 {CommuteModeSchema.options
                   .filter((m) => m !== "wfh")
                   .map((mode) => (
                     <button
                       key={mode}
                       type="button"
+                      role="radio"
+                      aria-checked={commuteMode === mode}
                       onClick={() => setCommuteMode(mode)}
-                      className={`min-h-11 rounded-full px-4 py-2 text-sm transition ${
+                      className={`min-h-12 rounded-full px-4 py-2 text-sm transition ${
                         commuteMode === mode
                           ? "bg-rain/25 text-rain-soft ring-1 ring-rain/50"
                           : "bg-white/5 text-ink-dim hover:bg-white/10"
@@ -206,13 +209,15 @@ export function Onboarding({
 
           <div>
             <span className="mb-1.5 block text-sm font-medium">{o.dwellingLabel}</span>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label={o.dwellingLabel}>
               {DwellingSchema.options.map((d) => (
                 <button
                   key={d}
                   type="button"
+                  role="radio"
+                  aria-checked={dwelling === d}
                   onClick={() => setDwelling(d)}
-                  className={`min-h-11 rounded-xl px-3.5 py-2.5 text-left text-sm transition ${
+                  className={`min-h-12 rounded-xl px-3.5 py-2.5 text-left text-sm transition ${
                     dwelling === d
                       ? "bg-rain/25 text-rain-soft ring-1 ring-rain/50"
                       : "bg-white/5 text-ink-dim hover:bg-white/10"

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getLocationRisk } from "@/lib/services/risk";
-import { UpstreamError } from "@/lib/data/http";
+import { badRequest, withApiErrors } from "@/lib/api/response";
 
 const QuerySchema = z.object({
   lat: z.coerce.number().min(-90).max(90),
@@ -12,15 +12,10 @@ const QuerySchema = z.object({
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const parsed = QuerySchema.safeParse(Object.fromEntries(req.nextUrl.searchParams));
   if (!parsed.success) {
-    return NextResponse.json({ error: "lat and lng are required numbers" }, { status: 400 });
+    return badRequest("lat and lng are required numbers");
   }
-  try {
+  return withApiErrors(async () => {
     const result = await getLocationRisk(parsed.data);
     return NextResponse.json(result);
-  } catch (err) {
-    if (err instanceof UpstreamError) {
-      return NextResponse.json({ error: err.message }, { status: 502 });
-    }
-    throw err;
-  }
+  });
 }

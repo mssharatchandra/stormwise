@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { ErrorNote, GlassCard, RiskGauge, SectionTitle, Spinner, StatPill, RISK_COLOR } from "@/components/ui";
 import type { LocationRisk } from "@/lib/services/risk";
@@ -19,8 +19,11 @@ export function Dashboard({
   const [data, setData] = useState<LocationRisk | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const requestInFlight = useRef(false);
 
   const load = useCallback(async () => {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
     setLoading(true);
     setError(null);
     try {
@@ -32,6 +35,7 @@ export function Dashboard({
     } catch {
       setError(t.errors.generic);
     } finally {
+      requestInFlight.current = false;
       setLoading(false);
     }
   }, [profile.home.lat, profile.home.lng, onRisk, t.errors.generic]);
@@ -91,7 +95,7 @@ export function Dashboard({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" aria-live="polite" aria-busy={loading}>
       {/* Phase banner */}
       <div
         className="glass animate-rise flex items-center gap-3 px-5 py-3 text-sm font-medium"
@@ -105,7 +109,7 @@ export function Dashboard({
         {d.phase[risk.phase]}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[auto_1fr]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(180px,auto)_minmax(0,1fr)]">
         {/* Gauge */}
         <GlassCard className="animate-rise flex flex-col items-center justify-center" hover>
           <RiskGauge
@@ -128,7 +132,7 @@ export function Dashboard({
               ? "Dry-weather safety gate: terrain remains monitored, but the composite stays low until meaningful rain is observed or forecast."
               : "Composite risk combines live rainfall load, local terrain vulnerability, and catchment discharge; it is calculated deterministically, not by AI."}
           </p>
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
             <StatPill label={d.temperature} value={`${weather.current.temperatureC}°C`} />
             <StatPill label={d.humidity} value={`${weather.current.humidityPct}%`} />
             <StatPill label={d.wind} value={`${weather.current.windKmh} km/h`} />
@@ -189,9 +193,9 @@ export function Dashboard({
         {/* Daily outlook */}
         <GlassCard className="animate-rise" hover>
           <SectionTitle title={d.dailyTitle} />
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
             {weather.daily.slice(1, 5).map((day) => (
-              <div key={day.date} className="rounded-xl bg-white/5 px-3 py-3 text-center">
+              <div key={day.date} className="min-w-0 rounded-xl bg-white/5 px-3 py-3 text-center">
                 <div className="text-xs text-ink-dim">
                   {new Date(day.date).toLocaleDateString(undefined, { weekday: "short" })}
                 </div>

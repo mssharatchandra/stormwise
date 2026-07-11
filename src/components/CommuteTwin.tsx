@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import maplibregl, { Map as MLMap } from "maplibre-gl";
 import { useI18n } from "@/lib/i18n";
 import { ErrorNote, GlassCard, RiskBadge, SectionTitle, Spinner, StatPill, RISK_COLOR } from "@/components/ui";
+import { compactProfileLabel } from "@/lib/store/profile";
 import { BENGALURU_HOTSPOTS } from "@/lib/risk/hotspots";
 import { ACTIVE_CITY } from "@/lib/city";
 import type { CommuteRisk, Profile } from "@/lib/types";
@@ -206,8 +207,8 @@ export function CommuteTwin({ profile }: { profile: Profile }) {
           .setLngLat([lng, lat])
           .setPopup(new maplibregl.Popup({ closeButton: false }).setText(label))
           .addTo(map);
-      marker(profile.home.lng, profile.home.lat, profile.homeLabel, "#4aa8ff");
-      if (profile.work) marker(profile.work.lng, profile.work.lat, profile.workLabel ?? "", "#34d39b");
+      marker(profile.home.lng, profile.home.lat, compactProfileLabel(profile.homeLabel), "#4aa8ff");
+      if (profile.work) marker(profile.work.lng, profile.work.lat, compactProfileLabel(profile.workLabel ?? ""), "#34d39b");
 
       // Worst chokepoint pulse.
       if (commute.worstSegment) {
@@ -242,7 +243,7 @@ export function CommuteTwin({ profile }: { profile: Profile }) {
     <GlassCard className="animate-rise" hover>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <SectionTitle title={c.title} subtitle={c.subtitle} />
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-xs text-ink-dim">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-xs leading-snug text-ink-dim">
           <input
             type="checkbox"
             checked={satellite}
@@ -265,13 +266,13 @@ export function CommuteTwin({ profile }: { profile: Profile }) {
         <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <StatPill label={c.distance} value={`${data.commute.distanceKm} km`} />
           <StatPill label={c.duration} value={`${data.commute.durationMin} min`} />
-          <div className="rounded-xl bg-white/5 px-3 py-2">
+          <div className="min-w-0 rounded-xl bg-white/5 px-3 py-2">
             <div className="text-[11px] uppercase tracking-wide text-ink-dim">{c.worstPoint}</div>
-            <div className="mt-0.5 truncate text-sm font-semibold">
-              {data.commute.worstSegment?.nearestHotspotName ?? "—"}
+            <div className="mt-0.5 text-sm font-semibold leading-snug break-words">
+              {compactProfileLabel(data.commute.worstSegment?.nearestHotspotName ?? "—")}
             </div>
           </div>
-          <div className="flex items-center rounded-xl bg-white/5 px-3 py-2">
+          <div className="min-w-0 rounded-xl bg-white/5 px-3 py-2">
             <RiskBadge
               level={data.commute.overallLevel}
               label={`${t.dashboard.levels[data.commute.overallLevel]} · ${data.commute.overallScore}/100`}
@@ -283,7 +284,7 @@ export function CommuteTwin({ profile }: { profile: Profile }) {
       <div
         ref={containerRef}
         className="h-[420px] w-full overflow-hidden rounded-xl border border-glass-border"
-        role="application"
+        role="region"
         aria-label={c.title}
       />
       <p className="mt-2 text-[11px] text-ink-dim">
