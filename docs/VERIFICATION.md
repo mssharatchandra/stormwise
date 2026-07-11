@@ -124,7 +124,7 @@ The release script checks availability and contracts; jury evidence should addit
 
 ### Production result after the simplified redeploy
 
-- Submitted SHA: `5017331f05a1b33fb9654dd468a7ee062e9a01b7`.
+- Production-hardened SHA: `6a9f36950462588f9e94e14c13d9b2d3c9802a64`.
 - GitHub/Vercel deployment status: successful.
 - Public root: HTTP 200 with Stormwise brand marker.
 - Pitch: HTTP 200 with the expected headline.
@@ -132,6 +132,8 @@ The release script checks availability and contracts; jury evidence should addit
 - Production weather, elevation, and discharge values cross-checked against their direct upstream responses.
 - Production commute and geocoder contracts returned real results.
 - Gemini route: configured and validating input.
+- Real Gemini plan generation: HTTP 200, schema-valid summary, six actions, and grounded live risk.
+- All 14 desktop/mobile persistence, layout, touch-target, and WCAG checks passed directly against production.
 - Full one-command release gate: **GREEN**.
 
 Firebase auth, Firestore, FCM, and cron are no longer in the application or deployment path. The Gemini key pasted during development must still be rotated as immediate credential hygiene; the replacement belongs only in Vercel.
