@@ -11,22 +11,44 @@ import { CommuteModeSchema, DwellingSchema, type LatLng, type Profile } from "@/
  * activation lever for AI products, so the only mandatory inputs are a name
  * and a home area.
  */
-export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => void }) {
+export function Onboarding({
+  onComplete,
+  initialProfile,
+  onCancel,
+}: {
+  onComplete: (profile: Profile) => void;
+  initialProfile?: Profile;
+  onCancel?: () => void;
+}) {
   const { t, locale } = useI18n();
   const o = t.onboarding;
 
-  const [name, setName] = useState("");
-  const [home, setHome] = useState<{ label: string; location: LatLng } | null>(null);
-  const [work, setWork] = useState<{ label: string; location: LatLng } | null>(null);
-  const [noCommute, setNoCommute] = useState(false);
-  const [dwelling, setDwelling] = useState<Profile["dwelling"]>("apartment-high");
-  const [commuteMode, setCommuteMode] = useState<Profile["commuteMode"]>("two-wheeler");
-  const [adults, setAdults] = useState(2);
-  const [children, setChildren] = useState(0);
-  const [elderly, setElderly] = useState(0);
-  const [pets, setPets] = useState(false);
-  const [medical, setMedical] = useState(false);
-  const [basementVehicle, setBasementVehicle] = useState(false);
+  const [name, setName] = useState(initialProfile?.name ?? "");
+  const [home, setHome] = useState<{ label: string; location: LatLng } | null>(
+    initialProfile ? { label: initialProfile.homeLabel, location: initialProfile.home } : null
+  );
+  const [work, setWork] = useState<{ label: string; location: LatLng } | null>(
+    initialProfile?.work
+      ? { label: initialProfile.workLabel ?? "", location: initialProfile.work }
+      : null
+  );
+  const [noCommute, setNoCommute] = useState(initialProfile?.commuteMode === "wfh");
+  const [dwelling, setDwelling] = useState<Profile["dwelling"]>(
+    initialProfile?.dwelling ?? "apartment-high"
+  );
+  const [commuteMode, setCommuteMode] = useState<Profile["commuteMode"]>(
+    initialProfile?.commuteMode && initialProfile.commuteMode !== "wfh"
+      ? initialProfile.commuteMode
+      : "two-wheeler"
+  );
+  const [adults, setAdults] = useState(initialProfile?.householdAdults ?? 2);
+  const [children, setChildren] = useState(initialProfile?.householdChildren ?? 0);
+  const [elderly, setElderly] = useState(initialProfile?.householdElderly ?? 0);
+  const [pets, setPets] = useState(initialProfile?.hasPets ?? false);
+  const [medical, setMedical] = useState(initialProfile?.hasMedicalNeeds ?? false);
+  const [basementVehicle, setBasementVehicle] = useState(
+    initialProfile?.hasVehicleInBasement ?? false
+  );
 
   const ready = name.trim().length > 0 && home !== null;
 
@@ -63,7 +85,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
           type="button"
           aria-label={`${label} -`}
           onClick={() => setValue(Math.max(min, value - 1))}
-          className="h-7 w-7 rounded-full bg-white/10 text-sm font-bold hover:bg-white/20"
+          className="h-11 w-11 rounded-full bg-white/10 text-base font-bold hover:bg-white/20"
         >
           −
         </button>
@@ -72,7 +94,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
           type="button"
           aria-label={`${label} +`}
           onClick={() => setValue(Math.min(20, value + 1))}
-          className="h-7 w-7 rounded-full bg-white/10 text-sm font-bold hover:bg-white/20"
+          className="h-11 w-11 rounded-full bg-white/10 text-base font-bold hover:bg-white/20"
         >
           +
         </button>
@@ -95,7 +117,13 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
   return (
     <div className="mx-auto max-w-xl animate-rise">
       <GlassCard className="glass-strong">
-        <h1 className="text-2xl font-bold tracking-tight">{o.title}</h1>
+        <div className="mb-5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-rain-soft">
+          <span className="h-2 w-2 rounded-full bg-leaf" aria-hidden />
+          {initialProfile ? "Update household" : "Private · about 60 seconds"}
+        </div>
+        <h1 className="text-2xl font-bold tracking-tight">
+          {initialProfile ? "Keep your household twin accurate." : o.title}
+        </h1>
         <p className="mt-2 text-sm text-ink-dim">{o.subtitle}</p>
 
         <div className="mt-6 space-y-5">
@@ -122,6 +150,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
               placeholder={o.homePlaceholder}
               searchingLabel={o.searching}
               onSelect={setHome}
+              initialLabel={initialProfile?.homeLabel}
             />
           </div>
 
@@ -146,6 +175,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
                 placeholder={o.workPlaceholder}
                 searchingLabel={o.searching}
                 onSelect={setWork}
+                initialLabel={initialProfile?.workLabel ?? ""}
               />
             ) : null}
           </div>
@@ -161,7 +191,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
                       key={mode}
                       type="button"
                       onClick={() => setCommuteMode(mode)}
-                      className={`rounded-full px-3.5 py-1.5 text-sm transition ${
+                      className={`min-h-11 rounded-full px-4 py-2 text-sm transition ${
                         commuteMode === mode
                           ? "bg-rain/25 text-rain-soft ring-1 ring-rain/50"
                           : "bg-white/5 text-ink-dim hover:bg-white/10"
@@ -182,7 +212,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
                   key={d}
                   type="button"
                   onClick={() => setDwelling(d)}
-                  className={`rounded-xl px-3.5 py-2.5 text-left text-sm transition ${
+                  className={`min-h-11 rounded-xl px-3.5 py-2.5 text-left text-sm transition ${
                     dwelling === d
                       ? "bg-rain/25 text-rain-soft ring-1 ring-rain/50"
                       : "bg-white/5 text-ink-dim hover:bg-white/10"
@@ -208,14 +238,25 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
             </div>
           </div>
 
-          <button
-            type="button"
-            disabled={!ready}
-            onClick={submit}
-            className="w-full rounded-xl bg-rain px-4 py-3.5 text-sm font-semibold text-sky-deep transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {o.start}
-          </button>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row">
+            {onCancel ? (
+              <button
+                type="button"
+                onClick={onCancel}
+                className="min-h-12 flex-1 rounded-xl border border-glass-border bg-white/5 px-4 text-sm font-semibold hover:bg-white/10"
+              >
+                Cancel
+              </button>
+            ) : null}
+            <button
+              type="button"
+              disabled={!ready}
+              onClick={submit}
+              className="min-h-12 flex-[2] rounded-xl bg-rain px-4 text-sm font-semibold text-sky-deep transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {initialProfile ? "Save household changes" : o.start}
+            </button>
+          </div>
           <p className="text-center text-xs text-ink-dim">{o.privacyNote}</p>
         </div>
       </GlassCard>

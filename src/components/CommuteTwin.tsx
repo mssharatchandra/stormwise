@@ -242,7 +242,7 @@ export function CommuteTwin({ profile }: { profile: Profile }) {
     <GlassCard className="animate-rise" hover>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <SectionTitle title={c.title} subtitle={c.subtitle} />
-        <label className="flex cursor-pointer items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-xs text-ink-dim">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-xs text-ink-dim">
           <input
             type="checkbox"
             checked={satellite}

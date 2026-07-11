@@ -22,7 +22,8 @@ The wedge is a personal **flood digital twin**: the same storm has different con
 - Curated Bengaluru flood-hotspot context
 - Gemini-backed plan, checklist, and chat APIs with strict Zod output contracts
 - In-app escalation notices and optional browser notifications while Stormwise is open
-- Unit, contract, desktop Playwright, and mobile Playwright coverage
+- Persistent edit/cancel/reset profile controls with no-account local storage
+- Unit, contract, desktop/mobile Playwright, touch-target, and WCAG coverage
 
 The plan/checklist/chat APIs are implemented; their final product panels and Remotion briefing are the next UI slice. See [scope](docs/SCOPE.md) for the locked product boundary.
 

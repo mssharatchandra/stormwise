@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 test("local-first onboarding is usable without an account", async ({ page }) => {
   await page.goto("/");
@@ -18,31 +19,37 @@ test("pitch page explains the product and evidence chain", async ({ page }) => {
 });
 
 test("saved household reaches live dashboard and alert center", async ({ page }) => {
-  await page.addInitScript(() => {
-    window.localStorage.setItem(
-      "stormwise:profile",
-      JSON.stringify({
-        name: "Jury Demo",
-        home: { lat: 12.9716, lng: 77.5946 },
-        homeLabel: "Bengaluru",
-        work: null,
-        workLabel: null,
-        commuteMode: "wfh",
-        dwelling: "apartment-high",
-        householdAdults: 2,
-        householdChildren: 0,
-        householdElderly: 0,
-        hasPets: false,
-        hasMedicalNeeds: false,
-        hasVehicleInBasement: false,
-        locale: "en",
-      })
-    );
-  });
   await page.goto("/");
+  await page.evaluate(() => {
+    window.localStorage.setItem("stormwise:profile", JSON.stringify({
+      name: "Jury Demo",
+      home: { lat: 12.9716, lng: 77.5946 },
+      homeLabel: "Bengaluru",
+      work: null,
+      workLabel: null,
+      commuteMode: "wfh",
+      dwelling: "apartment-high",
+      householdAdults: 2,
+      householdChildren: 0,
+      householdElderly: 0,
+      hasPets: false,
+      hasMedicalNeeds: false,
+      hasVehicleInBasement: false,
+      locale: "en",
+    }));
+  });
+  await page.reload();
   await expect(page.getByRole("heading", { name: /Stay ahead of the water/ })).toBeVisible();
+  await expect(page.getByText("Saved on this device")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Live web alerts" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Enable browser alerts|Alerts enabled/ })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /Stay ahead of the water/ })).toBeVisible();
+  await page.getByRole("button", { name: "Edit profile" }).click();
+  await expect(page.getByLabel("What should I call you?")).toHaveValue("Jury Demo");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("Saved on this device")).toBeVisible();
 });
 
 test("live Bengaluru risk endpoint returns traceable real-data dimensions", async ({ request }) => {
@@ -67,4 +74,30 @@ test("live Bengaluru risk endpoint returns traceable real-data dimensions", asyn
 test("invalid API input is rejected instead of fabricated", async ({ request }) => {
   const response = await request.get("/api/risk?lat=999&lng=999");
   expect(response.status()).toBe(400);
+});
+
+test("layout has no horizontal overflow and controls meet touch targets", async ({ page }) => {
+  await page.goto("/");
+  // The entrance animation scales the card for 600ms; audit final interactive geometry.
+  await page.waitForTimeout(700);
+  const audit = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    undersizedButtons: [...document.querySelectorAll("button")].filter((button) => {
+      const rect = button.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && (rect.width < 44 || rect.height < 44);
+    }).length,
+  }));
+  expect(audit.overflow).toBeLessThanOrEqual(1);
+  expect(audit.undersizedButtons).toBe(0);
+});
+
+test("onboarding has no serious or critical WCAG violations", async ({ page }) => {
+  await page.goto("/");
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  const blocking = results.violations
+    .filter((violation) => violation.impact === "serious" || violation.impact === "critical")
+    .map((violation) => ({ id: violation.id, impact: violation.impact, help: violation.help }));
+  expect(blocking).toEqual([]);
 });

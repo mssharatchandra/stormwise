@@ -67,7 +67,7 @@ export function AlertCenter({ risk }: { risk: LocationRisk | null }) {
         <button
           type="button"
           onClick={() => void enableAlerts()}
-          className="rounded-full bg-rain px-4 py-2.5 text-xs font-semibold text-sky-deep hover:brightness-110"
+          className="min-h-11 rounded-full bg-rain px-4 py-2.5 text-xs font-semibold text-sky-deep hover:brightness-110"
         >
           {enabled ? "Alerts enabled" : "Enable browser alerts"}
         </button>

@@ -123,6 +123,11 @@ export function Dashboard({
             {bar(d.terrain, risk.terrainScore)}
             {bar(d.catchment, risk.floodSignalScore)}
           </div>
+          <p className="mt-3 rounded-xl border border-white/8 bg-white/4 px-3 py-2 text-xs leading-relaxed text-ink-dim">
+            {risk.rainfallScore < 5
+              ? "Dry-weather safety gate: terrain remains monitored, but the composite stays low until meaningful rain is observed or forecast."
+              : "Composite risk combines live rainfall load, local terrain vulnerability, and catchment discharge; it is calculated deterministically, not by AI."}
+          </p>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
             <StatPill label={d.temperature} value={`${weather.current.temperatureC}°C`} />
             <StatPill label={d.humidity} value={`${weather.current.humidityPct}%`} />

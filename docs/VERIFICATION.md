@@ -42,6 +42,10 @@ Run in desktop Chromium and a Pixel 7 viewport:
 - Live web-alert controls are visible
 - Live Bengaluru risk contract returns current data
 - Invalid risk input is rejected
+- Profile survives consecutive reloads; edit/cancel preserves the saved value
+- No horizontal overflow at desktop or Pixel 7 viewport
+- Visible buttons meet the 44×44 CSS-pixel target
+- Automated WCAG 2.1 AA scan has no serious or critical violations
 
 ### Build and static analysis
 
@@ -125,6 +129,8 @@ The release script checks availability and contracts; jury evidence should addit
 - Public root: HTTP 200 with Stormwise brand marker.
 - Pitch: HTTP 200 with the expected headline.
 - Production live-risk contract: HTTP 200 with current timestamp, 24 hourly points, elevation, discharge, and valid risk.
+- Production weather, elevation, and discharge values cross-checked against their direct upstream responses.
+- Production commute and geocoder contracts returned real results.
 - Gemini route: configured and validating input.
 - Full one-command release gate: **GREEN**.
 

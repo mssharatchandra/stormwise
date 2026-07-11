@@ -19,6 +19,8 @@ export function StormwiseApp() {
   const { locale, setLocale, t } = useI18n();
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
   const [risk, setRisk] = useState<LocationRisk | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -38,12 +40,20 @@ export function StormwiseApp() {
   const completeOnboarding = useCallback((next: Profile) => {
     saveProfile(next);
     setProfile(next);
+    setEditing(false);
   }, []);
 
-  const editProfile = useCallback(() => {
+  const resetProfile = useCallback(() => {
+    if (!confirmReset) {
+      setConfirmReset(true);
+      return;
+    }
     clearProfile();
     setProfile(null);
-  }, []);
+    setEditing(false);
+    setConfirmReset(false);
+    setRisk(null);
+  }, [confirmReset]);
 
   if (profile === undefined) {
     return (
@@ -76,7 +86,7 @@ export function StormwiseApp() {
                 const next = LocaleSchema.parse(event.target.value);
                 setLocale(next);
               }}
-              className="rounded-full border border-glass-border bg-white/5 px-2.5 py-2 text-xs"
+              className="min-h-11 rounded-full border border-glass-border bg-white/5 px-3 py-2 text-xs"
             >
               <option value="en">EN</option>
               <option value="kn">ಕನ್ನಡ</option>
@@ -84,7 +94,7 @@ export function StormwiseApp() {
             </select>
             <a
               href="/pitch"
-              className="hidden rounded-full border border-glass-border bg-white/5 px-3 py-2 text-xs font-semibold hover:bg-white/10 sm:inline-flex"
+              className="hidden min-h-11 items-center rounded-full border border-glass-border bg-white/5 px-3 py-2 text-xs font-semibold hover:bg-white/10 sm:inline-flex"
             >
               Why Stormwise
             </a>
@@ -93,8 +103,12 @@ export function StormwiseApp() {
       </header>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
-        {!profile ? (
-          <Onboarding onComplete={completeOnboarding} />
+        {!profile || editing ? (
+          <Onboarding
+            onComplete={completeOnboarding}
+            initialProfile={profile ?? undefined}
+            onCancel={profile ? () => setEditing(false) : undefined}
+          />
         ) : (
           <div className="space-y-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -105,17 +119,35 @@ export function StormwiseApp() {
                 <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
                   Stay ahead of the water, {profile.name}.
                 </h1>
-                <p className="mt-1 text-sm text-ink-dim">
-                  No account required. Your household profile stays on this device.
-                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-dim">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-leaf/10 px-2.5 py-1 text-leaf">
+                    <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden />
+                    Saved on this device
+                  </span>
+                  <span>No account required · {profile.homeLabel.split(",")[0]}</span>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={editProfile}
-                className="rounded-full border border-glass-border bg-white/5 px-4 py-2 text-xs font-semibold hover:bg-white/10"
-              >
-                {t.dashboard.editProfile}
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditing(true)}
+                  className="min-h-11 rounded-full border border-glass-border bg-white/5 px-4 text-xs font-semibold hover:bg-white/10"
+                >
+                  {t.dashboard.editProfile}
+                </button>
+                <button
+                  type="button"
+                  onClick={resetProfile}
+                  onBlur={() => setConfirmReset(false)}
+                  className={`min-h-11 rounded-full border px-4 text-xs font-semibold ${
+                    confirmReset
+                      ? "border-danger/50 bg-danger/15 text-danger"
+                      : "border-glass-border bg-white/5 text-ink-dim hover:bg-white/10"
+                  }`}
+                >
+                  {confirmReset ? "Confirm reset" : "Reset"}
+                </button>
+              </div>
             </div>
 
             <Dashboard profile={profile} onRisk={setRisk} />

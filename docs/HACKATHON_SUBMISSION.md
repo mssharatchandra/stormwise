@@ -90,7 +90,7 @@ Next.js 16, React 19, TypeScript, Zod, MapLibre GL, Remotion foundation, Gemini 
 - Five-minute live refresh, in-app escalation state, and optional browser notifications while open
 - Schema-constrained Gemini plan, checklist, and chat APIs
 - Standalone visual pitch at `/pitch`
-- Unit, contract, production-build, and desktop/mobile browser verification
+- Unit, contract, production-build, desktop/mobile browser, persistence, touch-target, and WCAG verification
 - Data-provenance, scope, verification, and jury-day documentation
 
 ## Repository
