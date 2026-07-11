@@ -3,8 +3,8 @@
 import { ProfileSchema, type Profile } from "@/lib/types";
 
 /**
- * Local-first profile persistence. Signed-in users can additionally sync the
- * same validated profile to their private Firestore document.
+ * Local-first profile persistence. Household data stays in this browser and
+ * is sent only in-memory to endpoints that generate the requested guidance.
  */
 
 const STORAGE_KEY = "stormwise:profile";

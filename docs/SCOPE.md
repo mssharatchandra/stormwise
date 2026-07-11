@@ -17,7 +17,7 @@ The demo’s primary user is a Bengaluru resident responsible for a household an
 5. **During-event guidance:** prioritize safety, power, mobility, medicines, pets, and official help.
 6. **Recovery:** re-entry, electrical safety, insurance/evidence capture, water contamination, and restocking.
 7. **Multilingual access:** English, Kannada, and Hindi UI and generated guidance.
-8. **Cross-device continuity:** Google-authenticated private profile sync without forcing sign-up before first value.
+8. **Immediate activation:** no account or identity provider is required before receiving a live result.
 
 ## Demo boundary
 
@@ -37,7 +37,7 @@ Bengaluru is the only calibrated city in v1. Global architecture means adding a 
 - Action over dashboards
 - Explain every risk score dimension
 - Ask for the minimum profile needed for a better decision
-- Guest-first activation, account-backed continuity
+- No-account activation with device-local profile control
 - Never fabricate unavailable measurements
 - Degrade visibly when a provider is unavailable
 - Treat accessibility, low bandwidth, and local language as core behavior
@@ -46,11 +46,11 @@ Bengaluru is the only calibrated city in v1. Global architecture means adding a 
 
 ### Implemented foundation
 
-Risk engine, real-data adapters, commute twin, multilingual onboarding, Google auth, profile sync, AI APIs, push backend, and automated quality gates.
+Risk engine, real-data adapters, commute twin, multilingual local-first onboarding, AI APIs, in-app/browser alerts, pitch page, and automated quality gates.
 
 ### Next jury-ready slice
 
-Render plan/checklist/chat panels; notification permission UI; Remotion briefing; source/evidence drawer; loading/error/retry states; complete authenticated E2E using a dedicated Firebase test tenant.
+Render plan/checklist/chat panels; Remotion briefing; source/evidence drawer; deeper accessibility coverage; and provider-failure UI tests.
 
 ### Post-demo hardening
 

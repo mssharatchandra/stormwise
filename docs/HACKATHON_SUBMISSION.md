@@ -1,95 +1,141 @@
-# Hackathon submission brief
+# Stormwise — copy-paste submission responses
 
-This file is the source of truth for submission-form answers. Replace bracketed fields only with verified facts before submission.
+Use the sections below directly in the hackathon form. Do not claim the production URL is ready until `scripts/verify-release.sh <url>` finishes green.
 
-## Product name
+## Project name
 
-**Stormwise** — broad enough to expand beyond monsoons and Bengaluru, but immediately communicates a wiser decision layer for severe weather.
+Stormwise
+
+## Tagline
+
+Know what the storm means for you.
 
 ## One-line pitch
 
-Stormwise turns live rain, terrain, catchment, satellite, and commute data into a personal flood digital twin and tells each household what to do next.
+Stormwise turns live rain, terrain, catchment, satellite, and commute data into a personal flood action twin that tells each household what to do next.
+
+## Short description (under 300 characters)
+
+Stormwise combines real weather, elevation, river discharge, satellite precipitation, known flood hotspots, and actual road routes to explain personal flood risk and turn it into timely household actions—without using AI to invent or calculate the risk score.
+
+## Full project description
+
+Weather apps describe the sky. Disaster dashboards describe the city. Neither answers the resident’s urgent question: “What does this storm mean for my home, my family, and my commute?”
+
+Stormwise closes that action gap. A resident enters a real home area, optional commute, dwelling type, and minimal household needs. Stormwise fetches live conditions, samples local terrain, measures route elevation dips, checks proximity to known flood-prone locations, and compares modeled catchment discharge with its recent median. A deterministic engine converts those traceable inputs into an explainable risk score. The interface shows the rainfall, terrain, and catchment contributions instead of presenting an opaque verdict.
+
+The product’s wedge is a personal flood action twin: the same storm has different consequences for a high-floor apartment, a ground-floor home, a basement vehicle, an elderly family member, or a two-wheeler route through an underpass. Stormwise converts the shared hazard into the smallest useful next action for that specific household.
+
+Gemini 3.5 Flash is used only as a grounded communication layer for schema-validated plans, checklists, and answers. It receives facts already fetched and computed by Stormwise; it never calculates the risk score. The core dashboard and route twin continue to work without an AI key.
+
+The Bengaluru demo is intentionally deep rather than superficially global. Supporting a new city requires a calibrated city package—verified hotspots, hydrological context, emergency numbers, language review, and test fixtures—not merely changing a map center.
 
 ## Problem
 
-Residents receive city-scale forecasts and generic alerts, yet flood consequences are intensely local. A short route through a low underpass, a basement vehicle, an elderly family member, or a ground-floor home changes the right decision. People are forced to mentally combine many dashboards at the exact moment cognitive load is highest.
+Flood consequences are hyperlocal, but existing information is fragmented and generic. Residents must mentally combine a weather forecast, city warnings, maps, local knowledge, family constraints, and route exposure at exactly the moment cognitive load is highest. This delay creates unsafe commutes, late preparation, alert fatigue, and preventable property loss.
 
 ## Solution
 
-Stormwise combines deterministic risk computation with a personalized action layer. It watches the resident’s home and real commute, explains why risk changed, creates phase-specific preparation, and sends escalation-aware notifications. The language model communicates validated facts; it does not invent or calculate hazard measurements.
+Stormwise creates one explainable decision surface for home and commute. It continuously combines hazard, exposure, vulnerability, and event phase; shows why risk changed; highlights route low points and known hotspots; and surfaces visible web alerts when conditions escalate. No account is required, and the household profile remains on the user’s device.
 
-## Innovation
+## What is innovative
 
-The innovation is not another weather map. It is the **household action twin**: hazard × exposure × vulnerability × phase, continuously translated into the smallest safe next action. Route elevation dips and known hotspots make the risk personal; household context makes the response operational.
+Most products stop at forecasting hazard. Stormwise models consequence and action:
 
-## Why now
+**live hazard × personal exposure × household vulnerability × timing → next best action**
 
-High-quality open weather, elevation, routing, Earth-observation, and flood APIs are finally composable at consumer-product latency. Modern schema-constrained language models can translate those facts into local-language guidance while deterministic code retains control of the actual score.
+The commute is treated as a flood digital twin rather than a line on a map. Actual road geometry is split into elevation-scored segments and enriched with nearby known hotspots. This makes a weather event personally legible without pretending to offer parcel-level flood-depth certainty.
 
-## Users and demo geography
+## Why it matters
 
-Initial user: Bengaluru residents responsible for a household and commute. The architecture can serve other cities, but expansion is gated by local data calibration and verified emergency context.
+Climate adaptation is ultimately a decision problem. A technically accurate forecast still fails if a resident cannot translate it into “move the vehicle now,” “delay the commute,” “avoid this underpass,” or “prepare medicines before the next six hours.” Stormwise measures success in protective actions and comprehension—not screen time.
 
-## Real technology/data used
+## Why it is data-driven
 
-Next.js 16, React 19, TypeScript, Zod, MapLibre GL, Remotion foundation, Firebase Authentication/Firestore/Cloud Messaging, Gemini, Open-Meteo, Copernicus GloFAS, OSRM/OpenStreetMap, NASA GPM IMERG/GIBS, Vitest, and Playwright.
+- Open-Meteo supplies live current conditions, recent rain, hourly forecast, and elevation samples.
+- Copernicus GloFAS supplies modeled river discharge used as a catchment-state proxy.
+- OSRM on OpenStreetMap supplies the real road route, distance, duration, and geometry.
+- NASA GPM IMERG through GIBS supplies observational precipitation imagery.
+- Curated Bengaluru records supply known flood-prone underpasses, junctions, lake edges, and layouts.
+- User-provided dwelling and household context determines vulnerability and action relevance.
 
-## What was built during the hackathon
+Every HTTP boundary is validated. The composite risk is deterministic and unit-tested. Missing data produces an error state rather than an invented replacement.
 
-[List only work actually completed inside the competition window. Link commits or a tagged release.]
+## Real-data / no-mock statement
 
-## Current working link
+The production risk path contains no mocked weather, terrain, routing, satellite, or discharge observations. Automated browser tests call the real risk endpoint, and the release script independently checks the named upstream providers. Test fixtures exist only inside unit tests for deterministic boundary conditions and are never presented as live observations.
 
-[Production Vercel URL]
+## Responsible AI
+
+- AI does not calculate flood risk.
+- Prompts receive only validated live facts and minimal user context.
+- Model output must pass strict Zod schemas and is retried once on validation failure.
+- Official evacuation orders and emergency authorities always take precedence.
+- The product does not claim parcel-level inundation precision.
+- Household data remains local to the user’s browser.
+- Provider failures are visible rather than silently replaced.
+
+## Technology
+
+Next.js 16, React 19, TypeScript, Zod, MapLibre GL, Remotion foundation, Gemini 3.5 Flash, Open-Meteo, Copernicus GloFAS, OSRM/OpenStreetMap, NASA GPM IMERG/GIBS, Vitest, Playwright, GitHub, and Vercel.
+
+## What we built
+
+- Deterministic multi-signal flood-risk engine
+- Live weather, terrain, catchment, routing, geocoding, and satellite integrations
+- Elevation-scored commute digital twin
+- Bengaluru flood-hotspot context layer
+- English, Kannada, and Hindi local-first onboarding
+- Device-local household profile and reset flow
+- Five-minute live refresh, in-app escalation state, and optional browser notifications while open
+- Schema-constrained Gemini plan, checklist, and chat APIs
+- Standalone visual pitch at `/pitch`
+- Unit, contract, production-build, and desktop/mobile browser verification
+- Data-provenance, scope, verification, and jury-day documentation
 
 ## Repository
 
-[GitHub URL]
+https://github.com/mssharatchandra/stormwise
 
-## Demo script (3 minutes)
+## Production link
 
-1. Start as a guest and choose a real Bengaluru home and commute.
-2. Show the live risk score and explain the three deterministic dimensions.
-3. Open the commute twin: actual road geometry, low dips, known hotspots, satellite layer.
-4. Explain how dwelling/household changes the generated action plan.
-5. Sign in with Google and show cross-device profile continuity.
-6. Demonstrate or show captured evidence of a real FCM escalation alert.
-7. End on the expansion model: city packages and explainable decision support.
+https://stormwisehelp.vercel.app
 
-## Impact and success metrics
+Confirm this returns HTTP 200 and passes the release script before pasting it into the final form.
 
-- Activation: household reaches first risk result
-- Time to first value
-- Action-plan completion rate
-- Alert open-to-action rate
-- Route-change/commute-delay decision rate during high risk
-- False-alarm and duplicate-alert rate
-- Retention through a monsoon season
-- Safety comprehension in local-language testing
+## Three-minute demo script
 
-Do not optimize engagement at the expense of safety. Alert precision, comprehension, and completed protective actions are the north-star outcomes.
+1. Open `/pitch` and state the action gap: city-scale weather versus personal consequences.
+2. Start the product with a real Bengaluru home and optional commute.
+3. Show the live score and its rainfall, terrain, and catchment dimensions.
+4. Open the route twin and point out real road geometry, elevation dips, known hotspots, and the NASA layer.
+5. Explain how dwelling and household inputs change the action layer, not the observed hazard.
+6. Enable browser alerts and explain the five-minute live refresh while the app is open.
+7. Close with the city-package expansion model and the no-mock evidence chain.
 
-## Business/sustainability
+## Impact metrics
 
-Keep resident basics free. Potential sustainability paths: city/employer/community resilience dashboards using privacy-preserving aggregates; premium multi-property/operations monitoring; and licensed calibrated city packages. Never sell precise household vulnerability profiles.
+- Time from onboarding to first live result
+- Percentage of high-risk sessions resulting in a route or timing change
+- Preparedness action completion rate
+- Alert comprehension and false-alarm rate
+- Local-language safety comprehension
+- Seasonal retention and household return rate
+- Provider failure rate and stale-data incidence
 
-## Responsible AI and safety
+## Business model
 
-- Deterministic code owns risk scoring.
-- Model responses receive live facts and strict schemas.
-- Official orders override Stormwise guidance.
-- No parcel-level certainty claims.
-- Minimal personal data; private server-side profile documents.
-- Provider failures are visible.
-- Expansion requires local calibration and language review.
+Keep resident safety essentials free. Sustainable options include privacy-preserving resilience dashboards for employers, campuses, communities, and cities; premium multi-property monitoring; and licensed, calibrated city packages. Precise household vulnerability profiles should never be sold.
 
-## Open questions before submission
+## Limitations
 
-- [ ] Confirm competition eligibility and open-source/license requirements.
-- [ ] Record exact hackathon build dates and contributors.
-- [ ] Add production URL and repository URL.
-- [ ] Confirm which APIs/credits must be disclosed.
-- [ ] Capture a real notification-delivery artifact.
-- [ ] Complete accessibility and mobile manual matrix.
-- [ ] Add a 90-second backup video and architecture image.
-- [ ] Re-run every release gate on the exact submitted commit.
+Stormwise is decision support, not an emergency authority. Elevation grids are not curb-level drainage models; GloFAS is a catchment proxy rather than an urban-drain sensor; public APIs have no guaranteed production SLA; NASA imagery has latency and spatial limits; and hotspot centroids require periodic local audit.
+
+## Final submission checklist
+
+- [ ] Rotate the Gemini key exposed during development and set the replacement only in Vercel.
+- [ ] Disable Vercel Deployment Protection for Production.
+- [ ] Confirm `https://stormwisehelp.vercel.app` returns HTTP 200.
+- [ ] Run `scripts/verify-release.sh https://stormwisehelp.vercel.app` on the submitted commit.
+- [ ] Manually verify notification permission in the jury browser.
+- [ ] Capture one complete real-data demo recording as backup.

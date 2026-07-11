@@ -2,40 +2,20 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
-import { AuthButton } from "@/components/AuthButton";
+import { AlertCenter } from "@/components/AlertCenter";
 import { Dashboard } from "@/components/Dashboard";
 import { Onboarding } from "@/components/Onboarding";
-import { useAuth } from "@/components/AuthProvider";
 import { useI18n } from "@/lib/i18n";
 import { clearProfile, loadProfile, saveProfile } from "@/lib/store/profile";
 import type { LocationRisk } from "@/lib/services/risk";
-import { LocaleSchema, ProfileSchema, type Profile } from "@/lib/types";
+import { LocaleSchema, type Profile } from "@/lib/types";
 
 const CommuteTwin = dynamic(
   () => import("@/components/CommuteTwin").then((module) => module.CommuteTwin),
   { ssr: false }
 );
 
-async function fetchCloudProfile(): Promise<Profile | null> {
-  const response = await fetch("/api/profile", { cache: "no-store" });
-  if (!response.ok) return null;
-  const payload: unknown = await response.json();
-  const parsed = ProfileSchema.nullable().safeParse(
-    (payload as { profile?: unknown }).profile ?? null
-  );
-  return parsed.success ? parsed.data : null;
-}
-
-async function syncCloudProfile(profile: Profile): Promise<void> {
-  await fetch("/api/profile", {
-    method: "PUT",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(profile),
-  });
-}
-
 export function StormwiseApp() {
-  const { user } = useAuth();
   const { locale, setLocale, t } = useI18n();
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
   const [risk, setRisk] = useState<LocationRisk | null>(null);
@@ -43,42 +23,22 @@ export function StormwiseApp() {
   useEffect(() => {
     let active = true;
     const local = loadProfile();
-
-    if (!user) {
-      queueMicrotask(() => {
-        if (active) setProfile(local);
-      });
-      return () => {
-        active = false;
-      };
-    }
-
-    void (async () => {
-      const cloud = await fetchCloudProfile();
-      if (!active) return;
-      if (cloud) {
-        saveProfile(cloud);
-        setLocale(cloud.locale);
-        setProfile(cloud);
-      } else {
+    queueMicrotask(() => {
+      if (active) {
+        if (local) setLocale(local.locale);
         setProfile(local);
-        if (local) await syncCloudProfile(local);
       }
-    })();
+    });
 
     return () => {
       active = false;
     };
-  }, [user, setLocale]);
+  }, [setLocale]);
 
-  const completeOnboarding = useCallback(
-    (next: Profile) => {
-      saveProfile(next);
-      setProfile(next);
-      if (user) void syncCloudProfile(next);
-    },
-    [user]
-  );
+  const completeOnboarding = useCallback((next: Profile) => {
+    saveProfile(next);
+    setProfile(next);
+  }, []);
 
   const editProfile = useCallback(() => {
     clearProfile();
@@ -122,7 +82,12 @@ export function StormwiseApp() {
               <option value="kn">ಕನ್ನಡ</option>
               <option value="hi">हिंदी</option>
             </select>
-            <AuthButton />
+            <a
+              href="/pitch"
+              className="hidden rounded-full border border-glass-border bg-white/5 px-3 py-2 text-xs font-semibold hover:bg-white/10 sm:inline-flex"
+            >
+              Why Stormwise
+            </a>
           </div>
         </div>
       </header>
@@ -141,7 +106,7 @@ export function StormwiseApp() {
                   Stay ahead of the water, {profile.name}.
                 </h1>
                 <p className="mt-1 text-sm text-ink-dim">
-                  {user ? "Your household profile is securely synced." : "Sign in to sync this profile across devices."}
+                  No account required. Your household profile stays on this device.
                 </p>
               </div>
               <button
@@ -154,6 +119,7 @@ export function StormwiseApp() {
             </div>
 
             <Dashboard profile={profile} onRisk={setRisk} />
+            <AlertCenter risk={risk} />
             <CommuteTwin profile={profile} />
 
             <footer className="flex flex-wrap items-center justify-between gap-2 py-4 text-[11px] text-ink-dim">

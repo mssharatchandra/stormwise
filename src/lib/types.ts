@@ -35,7 +35,7 @@ export type Dwelling = z.infer<typeof DwellingSchema>;
 export const CommuteModeSchema = z.enum(["two-wheeler", "car", "bus-metro", "walk", "wfh"]);
 export type CommuteMode = z.infer<typeof CommuteModeSchema>;
 
-/** Household profile. Stored locally and optionally synced for signed-in users. */
+/** Household profile. Stored only in the resident's browser. */
 export const ProfileSchema = z.object({
   name: z.string().min(1).max(60),
   home: LatLngSchema,

@@ -145,7 +145,7 @@ const en: Dictionary = {
     start: "Start protecting my monsoon",
     searching: "Searching…",
     privacyNote:
-      "Your profile stays on this device unless you sign in, when it is securely synced to your account.",
+      "No account required. Your profile stays on this device and can be reset at any time.",
   },
   dashboard: {
     riskNow: "Flood risk at home",
@@ -232,7 +232,7 @@ const en: Dictionary = {
     enabled: "Alerts active for this device",
     denied: "Notifications are blocked in browser settings.",
     unsupported: "This browser does not support push notifications.",
-    unconfigured: "Alerts need Firebase configuration on the server.",
+    unconfigured: "Browser notifications are unavailable here; in-app alerts remain active.",
   },
   briefing: {
     title: "Today's video briefing",
@@ -374,7 +374,7 @@ const kn: Dictionary = {
     enabled: "ಈ ಸಾಧನಕ್ಕೆ ಎಚ್ಚರಿಕೆಗಳು ಸಕ್ರಿಯ",
     denied: "ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅಧಿಸೂಚನೆ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ.",
     unsupported: "ಈ ಬ್ರೌಸರ್ ಪುಶ್ ಅಧಿಸೂಚನೆ ಬೆಂಬಲಿಸುವುದಿಲ್ಲ.",
-    unconfigured: "ಎಚ್ಚರಿಕೆಗಳಿಗೆ ಸರ್ವರ್‌ನಲ್ಲಿ Firebase ಸಂರಚನೆ ಬೇಕು.",
+    unconfigured: "ಬ್ರೌಸರ್ ಸೂಚನೆಗಳು ಇಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ; ಆ್ಯಪ್ ಎಚ್ಚರಿಕೆಗಳು ಸಕ್ರಿಯವಾಗಿರುತ್ತವೆ.",
   },
   briefing: {
     title: "ಇಂದಿನ ವೀಡಿಯೊ ಬ್ರೀಫಿಂಗ್",
@@ -516,7 +516,7 @@ const hi: Dictionary = {
     enabled: "इस डिवाइस पर अलर्ट सक्रिय",
     denied: "ब्राउज़र सेटिंग्स में सूचनाएं अवरुद्ध हैं।",
     unsupported: "यह ब्राउज़र पुश सूचनाओं का समर्थन नहीं करता।",
-    unconfigured: "अलर्ट के लिए सर्वर पर Firebase कॉन्फ़िगरेशन चाहिए।",
+    unconfigured: "ब्राउज़र सूचनाएँ यहाँ उपलब्ध नहीं हैं; इन-ऐप अलर्ट सक्रिय रहेंगे।",
   },
   briefing: {
     title: "आज की वीडियो ब्रीफिंग",

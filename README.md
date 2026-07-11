@@ -13,9 +13,7 @@ The wedge is a personal **flood digital twin**: the same storm has different con
 ## What works now
 
 - 60-second, local-first household onboarding in English, Kannada, and Hindi
-- Google sign-in through Firebase Authentication
-- Server-verified, five-day `HttpOnly` Firebase sessions with recent-login and origin checks
-- Private, user-owned profile sync in Firestore; guest mode remains available
+- No-account user flow with a browser-local, resettable household profile
 - Live Open-Meteo forecast and recent-rain observations
 - Terrain sampling from Open-Meteo elevation
 - Copernicus GloFAS river-discharge signal
@@ -23,7 +21,7 @@ The wedge is a personal **flood digital twin**: the same storm has different con
 - MapLibre commute twin with OpenStreetMap/CARTO and NASA GPM IMERG imagery
 - Curated Bengaluru flood-hotspot context
 - Gemini-backed plan, checklist, and chat APIs with strict Zod output contracts
-- Firebase Cloud Messaging subscription and escalation-aware alert engine
+- In-app escalation notices and optional browser notifications while Stormwise is open
 - Unit, contract, desktop Playwright, and mobile Playwright coverage
 
 The plan/checklist/chat APIs are implemented; their final product panels and Remotion briefing are the next UI slice. See [scope](docs/SCOPE.md) for the locked product boundary.
@@ -33,24 +31,22 @@ The plan/checklist/chat APIs are implemented; their final product panels and Rem
 ```mermaid
 flowchart LR
   U["Resident"] --> N["Next.js App Router"]
-  N --> A["Firebase Google Auth"]
+  U --> L["Local household profile"]
   N --> R["Risk orchestrator"]
   R --> W["Open-Meteo weather/elevation"]
   R --> F["Copernicus GloFAS"]
   R --> O["OSRM / OpenStreetMap"]
   R --> H["Curated city hotspots"]
   N --> G["Gemini action layer"]
-  A --> D["Firestore private profiles + FCM tokens"]
-  C["Vercel Cron or scheduled runner"] --> R
-  C --> P["Firebase Cloud Messaging"]
-  P --> U
+  R --> B["In-app + browser alerts"]
+  B --> U
 ```
 
-Runtime boundaries are validated with Zod. External service clients initialize lazily so Vercel builds do not require runtime secrets. Authentication is rechecked inside protected route handlers rather than relying on routing middleware.
+Runtime boundaries are validated with Zod. External service clients initialize lazily so Vercel builds do not require runtime secrets. The critical risk path does not require a database, account provider, or notification backend.
 
 ## Local setup
 
-Requirements: Node.js 20.9+, pnpm 9+, and a Firebase project.
+Requirements: Node.js 20.9+ and pnpm 9+.
 
 ```bash
 pnpm install
@@ -58,17 +54,7 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-For Google auth and notifications:
-
-1. Create a Firebase web app.
-2. In Firebase Authentication, enable Google as a sign-in provider.
-3. Add `localhost` and the eventual Vercel/custom domain to Authentication → Authorized domains.
-4. Create Firestore in production mode. The browser never writes profiles directly; server routes use Admin credentials.
-5. Generate a service-account JSON key and store the entire one-line JSON as `FIREBASE_SERVICE_ACCOUNT`.
-6. In Cloud Messaging, create a Web Push certificate and set `NEXT_PUBLIC_FIREBASE_VAPID_KEY`.
-7. Copy the remaining web-app identifiers into the matching `NEXT_PUBLIC_FIREBASE_*` variables.
-
-Do not commit `.env.local` or the service-account key.
+Set `GEMINI_API_KEY` to enable personalized plans, checklists, and chat. The live risk dashboard, route twin, and web alerts do not depend on Gemini.
 
 ## Quality gates
 
@@ -87,11 +73,11 @@ The lowest-friction production path is GitHub → Vercel:
 
 1. Push this repository to GitHub.
 2. Import it as a new Vercel project using the Next.js preset.
-3. add every variable in `.env.example` to the Production environment (and Preview where appropriate).
-4. Deploy, then add the resulting Vercel domain to Firebase Authentication’s authorized domains.
-5. Redeploy and verify Google sign-in, profile sync, the live risk endpoint, map tiles, and notifications on an HTTPS device.
+3. Add the variables in `.env.example` to Production and Preview as appropriate.
+4. Ensure Deployment Protection is disabled for the production domain.
+5. Deploy and run `scripts/verify-release.sh https://your-domain.vercel.app`.
 
-`vercel.json` declares one daily alert sweep, which is compatible with Vercel Hobby. For genuinely timely production alerts, move the same protected endpoint to a more frequent scheduler or a Vercel plan that supports sub-daily cron. Any trusted scheduler can call it with `Authorization: Bearer $CRON_SECRET`.
+Web alerts refresh every five minutes while the app is open. They deliberately do not claim background push delivery.
 
 ## Evidence and limitations
 

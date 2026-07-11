@@ -38,7 +38,11 @@ export function Dashboard({
 
   useEffect(() => {
     const handle = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(handle);
+    const interval = window.setInterval(() => void load(), 5 * 60 * 1000);
+    return () => {
+      window.clearTimeout(handle);
+      window.clearInterval(interval);
+    };
   }, [load]);
 
   if (loading && !data) {
