@@ -91,7 +91,7 @@ The lowest-friction production path is GitHub → Vercel:
 4. Deploy, then add the resulting Vercel domain to Firebase Authentication’s authorized domains.
 5. Redeploy and verify Google sign-in, profile sync, the live risk endpoint, map tiles, and notifications on an HTTPS device.
 
-`vercel.json` declares the alert sweep. Confirm the configured cron frequency is supported by the selected Vercel plan; the endpoint can also be called by any trusted scheduler with `Authorization: Bearer $CRON_SECRET`.
+`vercel.json` declares one daily alert sweep, which is compatible with Vercel Hobby. For genuinely timely production alerts, move the same protected endpoint to a more frequent scheduler or a Vercel plan that supports sub-daily cron. Any trusted scheduler can call it with `Authorization: Bearer $CRON_SECRET`.
 
 ## Evidence and limitations
 
