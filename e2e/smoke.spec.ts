@@ -128,6 +128,54 @@ test("profile edit form accepts saved long labels without overlapping controls",
   expect(audit.undersizedButtons).toBe(0);
 });
 
+test("address suggestions push form content down instead of covering it", async ({ page }) => {
+  await page.route("**/api/geocode?q=*", async (route) => {
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        results: [
+          {
+            label:
+              "AECS Layout, Priyadarshini Ward, Bengaluru East City Corporation, Bengaluru Urban District, Karnataka, India",
+            location: { lat: 12.966, lng: 77.711 },
+          },
+          {
+            label:
+              "AECS Layout E Block, AECS Layout, Priyadarshini Ward, Bengaluru East City Corporation",
+            location: { lat: 12.963, lng: 77.713 },
+          },
+          {
+            label:
+              "AECS Layout Park, Brookefield, Priyadarshini Ward, Bengaluru East City Corporation",
+            location: { lat: 12.961, lng: 77.715 },
+          },
+        ],
+      }),
+    });
+  });
+
+  await page.goto("/");
+  await page.getByLabel("What should I call you?").fill("Demo");
+  await page.getByLabel("Where is home?").fill("aecs");
+  await expect(page.getByRole("listbox")).toBeVisible();
+
+  const layout = await page.evaluate(() => {
+    const listbox = document.querySelector('[role="listbox"]')?.getBoundingClientRect();
+    const workLabel = [...document.querySelectorAll("label")]
+      .find((label) => label.textContent?.includes("Where do you commute to?"))
+      ?.getBoundingClientRect();
+
+    return {
+      listboxBottom: listbox?.bottom ?? 0,
+      workLabelTop: workLabel?.top ?? 0,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  });
+
+  expect(layout.overflow).toBeLessThanOrEqual(1);
+  expect(layout.workLabelTop).toBeGreaterThan(layout.listboxBottom + 8);
+});
+
 test("live Bengaluru risk endpoint returns traceable real-data dimensions", async ({ request }) => {
   test.setTimeout(45_000);
   const response = await request.get("/api/risk?lat=12.9716&lng=77.5946");

@@ -67,7 +67,7 @@ export function LocationSearch({
   }, [query]);
 
   return (
-    <div className="relative">
+    <div className="relative space-y-2">
       <input
         id={id}
         type="text"
@@ -98,7 +98,7 @@ export function LocationSearch({
         <ul
           id={`${id}-results`}
           role="listbox"
-          className="glass glass-strong absolute z-50 mt-2 max-h-64 w-full overflow-auto p-1"
+          className="glass glass-strong max-h-64 w-full overflow-auto rounded-xl bg-sky-mid/95 p-1 shadow-2xl"
         >
           {hits.map((hit) => (
             <li key={`${hit.location.lat},${hit.location.lng}`}>
@@ -106,7 +106,7 @@ export function LocationSearch({
                 type="button"
                 role="option"
                 aria-selected={false}
-                className="min-h-11 w-full rounded-lg px-3 py-2 text-left text-sm leading-snug break-words hover:bg-white/10"
+                className="min-h-12 w-full rounded-lg px-3 py-2 text-left text-sm leading-snug break-words hover:bg-white/10 focus:bg-white/10"
                 onMouseDown={() => {
                   chosen.current = true;
                   const label = compactProfileLabel(hit.label);
