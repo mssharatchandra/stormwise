@@ -79,9 +79,14 @@ export function Onboarding({
     setValue: (n: number) => void,
     min: number
   ) => (
-    <div className="flex items-center justify-between rounded-xl bg-white/5 px-3 py-2">
-      <span className="text-sm">{label}</span>
-      <div className="flex items-center gap-2">
+    <div
+      className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-white/5 px-3 py-2"
+      data-counter-row
+    >
+      <span className="min-w-0 text-sm leading-snug break-words" data-counter-label>
+        {label}
+      </span>
+      <div className="flex shrink-0 items-center gap-2" data-counter-controls>
         <button
           type="button"
           aria-label={`${label} -`}
@@ -231,12 +236,12 @@ export function Onboarding({
 
           <div>
             <span className="mb-1.5 block text-sm font-medium">{o.householdLabel}</span>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2">
               {counter(o.adults, adults, setAdults, 1)}
               {counter(o.children, children, setChildren, 0)}
               {counter(o.elderly, elderly, setElderly, 0)}
             </div>
-            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {toggle(o.pets, pets, setPets)}
               {toggle(o.medical, medical, setMedical)}
               {toggle(o.basementVehicle, basementVehicle, setBasementVehicle)}

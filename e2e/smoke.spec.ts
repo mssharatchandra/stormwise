@@ -176,6 +176,35 @@ test("address suggestions push form content down instead of covering it", async 
   expect(layout.workLabelTop).toBeGreaterThan(layout.listboxBottom + 8);
 });
 
+test("household counters do not overlap labels or controls", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForTimeout(700);
+
+  const audit = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll("[data-counter-row]")];
+    return rows.map((row) => {
+      const label = row.querySelector("[data-counter-label]")?.getBoundingClientRect();
+      const controls = row.querySelector("[data-counter-controls]")?.getBoundingClientRect();
+      const rowRect = row.getBoundingClientRect();
+
+      return {
+        labelRight: label?.right ?? 0,
+        controlsLeft: controls?.left ?? 0,
+        controlsRight: controls?.right ?? 0,
+        rowRight: rowRect.right,
+        rowWidth: rowRect.width,
+      };
+    });
+  });
+
+  expect(audit.length).toBe(3);
+  for (const row of audit) {
+    expect(row.controlsLeft).toBeGreaterThan(row.labelRight + 8);
+    expect(row.controlsRight).toBeLessThanOrEqual(row.rowRight + 1);
+    expect(row.rowWidth).toBeGreaterThan(280);
+  }
+});
+
 test("live Bengaluru risk endpoint returns traceable real-data dimensions", async ({ request }) => {
   test.setTimeout(45_000);
   const response = await request.get("/api/risk?lat=12.9716&lng=77.5946");
