@@ -118,14 +118,17 @@ The release script checks availability and contracts; jury evidence should addit
 - Local commute: 59 scored segments returned for the checked route.
 - AI missing-key behavior: explicit 503 rather than invented content.
 
-### Production status before the Firebase removal redeploy
+### Production result after the simplified redeploy
 
-- GitHub/Vercel build status: successful.
-- Public root: HTTP 500 runtime error — **NO-GO**.
-- Generated deployment URL: Vercel SSO protection — **NO-GO for jury access**.
-- Exposed Gemini development key: rotation required — **NO-GO for security**.
+- Submitted SHA: `5017331f05a1b33fb9654dd468a7ee062e9a01b7`.
+- GitHub/Vercel deployment status: successful.
+- Public root: HTTP 200 with Stormwise brand marker.
+- Pitch: HTTP 200 with the expected headline.
+- Production live-risk contract: HTTP 200 with current timestamp, 24 hourly points, elevation, discharge, and valid risk.
+- Gemini route: configured and validating input.
+- Full one-command release gate: **GREEN**.
 
-The next deployment removes Firebase auth, Firestore, FCM, and cron from the critical path. Do not change this section to GREEN until the exact public URL passes the one-command gate.
+Firebase auth, Firestore, FCM, and cron are no longer in the application or deployment path. The Gemini key pasted during development must still be rotated as immediate credential hygiene; the replacement belongs only in Vercel.
 
 ## Jury-day runbook
 
